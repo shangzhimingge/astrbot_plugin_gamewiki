@@ -164,6 +164,7 @@ async def main():
             for client in clients.values():
                 await client.close()
     target = Path(__file__).resolve().parents[1] / "research/category-audit.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
         json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8"
     )

@@ -25,6 +25,8 @@ PATTERNS = {
 
 
 async def main():
+    output_dir = Path(__file__).resolve().parents[1] / "research"
+    output_dir.mkdir(parents=True, exist_ok=True)
     records = []
     with tempfile.TemporaryDirectory() as directory:
         client = WikiClient(Cache(Path(directory)))
@@ -92,9 +94,7 @@ async def main():
                     "本条目介绍",
                 )
             )
-            (
-                Path(__file__).resolve().parents[1] / "research/command-preview.txt"
-            ).write_text(excerpt, encoding="utf-8")
+            (output_dir / "command-preview.txt").write_text(excerpt, encoding="utf-8")
             assert records[3]["result"]["title"] == "卡牌：纳西妲"
             assert records[4]["result"]["status"] == "not_found"
             cold = client.stats()["upstream_requests"]
@@ -118,7 +118,7 @@ async def main():
         "warm_median_ms": round(statistics.median(warm) * 1000, 2),
         "warm_max_ms": round(max(warm) * 1000, 2),
     }
-    destination = Path(__file__).resolve().parents[1] / "research" / "live-smoke.json"
+    destination = output_dir / "live-smoke.json"
     destination.write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
