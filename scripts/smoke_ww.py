@@ -36,7 +36,7 @@ CASES = (
 async def main():
     records, failed = [], False
     with tempfile.TemporaryDirectory() as directory:
-        client = WikiClient(Cache(Path(directory)), game="ww", source="bwiki")
+        client = WikiClient(Cache(Path(directory)), game="ww", source="bwiki", pace=1.0)
         service = QueryService(client, profile=PROFILES["ww"])
         try:
             for query, question, expected in CASES:
@@ -49,7 +49,7 @@ async def main():
                     except Exception as exc:  # noqa: BLE001 - smoke reports failures
                         last = f"{type(exc).__name__}: {exc}"
                         if attempt < 2:
-                            await asyncio.sleep(2)
+                            await asyncio.sleep(8 * (attempt + 1))
                 if result is None:
                     failed = True
                     records.append(

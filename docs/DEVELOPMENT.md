@@ -60,7 +60,7 @@ python scripts/audit_sts2_queries.py --strict
 
 smoke 脚本只读访问原神 BWIKI；跨游戏 audit 读取明日方舟 PRTS 和其余游戏 BWIKI，尚不覆盖 AKEData 主源。测试昵称、突破总量、指定技能等级、书籍、七圣召唤和不存在词。输出存入本地 `research/live-smoke.json`，该目录不提交到 Git。断言是结构性的：检查正确形状的行/分节存在（如 `点按伤害 | 百分比`），不校验具体数值；BWIKI 编辑者正常调整数值不会误报，站点结构或模板变化才会使断言失败。确因站点改版需要更新时，修改 `scripts/smoke.py` 的 `PATTERNS` 与 `scripts/audit_categories.py` 的 `CASES`，并先在真实页面确认。
 
-CI 另含两个自动任务：`drift`（每周定时与手动触发）在云端连接上述 PRTS/BWIKI 来源运行两个脚本，站点改版当周即标红；`framework` 自动下载 AstrBot 4.5.7 与 4.29.3 wheel 执行契约检查，无需手工准备。`release` 在推送 `v*` 标签且全部矩阵与框架检查通过后打包并创建 GitHub Release。
+CI 的 `drift`（每周定时与手动触发）分 BWIKI、杀戮尖塔2、鸣潮三组实网检查，每组分别执行冒烟测试和覆盖审计。单个脚本失败不会阻止其他脚本执行，失败状态仍保留。杀戮尖塔2和鸣潮的覆盖审计默认只报告命中率，需结合日志判断具体用例。`framework` 自动下载 AstrBot 4.5.7 与 4.29.3 wheel 执行契约检查，无需手工准备。`release` 在推送 `v*` 标签且全部矩阵与框架检查通过后打包并创建 GitHub Release。
 
 跨类型脚本覆盖五款游戏、20 个查询的最终回复及工具证据，验证必需信息、无关信息、技术噪声和回复长度，结果保存到 `research/category-audit.json`。BWIKI 的 WAF 会间歇性拦截，脚本对每个用例间隔 3 秒并最多重试两次。HTTP 成功或命中标题只是接口检查，最终输出也必须通过内容断言。
 

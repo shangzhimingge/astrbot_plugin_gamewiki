@@ -106,7 +106,8 @@ async def main():
     games = sorted({case[0] for case in CASES})
     with tempfile.TemporaryDirectory() as directory:
         clients = {
-            game: WikiClient(Cache(Path(directory)), game=game) for game in games
+            game: WikiClient(Cache(Path(directory)), game=game, pace=1.0)
+            for game in games
         }
         services = {
             game: QueryService(client, profile=PROFILES[game])

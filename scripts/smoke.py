@@ -52,7 +52,7 @@ async def main():
                         last_error = exc
                         if attempt < 2:
                             await asyncio.sleep(8 * (attempt + 1))
-                assert result is not None, (query, last_error)
+                assert result is not None, (query, question, last_error)
                 records.append(
                     {
                         "query": query,
