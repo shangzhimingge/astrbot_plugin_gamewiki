@@ -93,7 +93,7 @@ async def run_case(service, query, question):
                 return None, exc
             last = exc
             if attempt < 2:
-                await asyncio.sleep(8 * (attempt + 1))
+                await asyncio.sleep(30 * (attempt + 1))
         except Exception as exc:  # noqa: BLE001 - audit reports any failure
             last = exc
             if attempt < 2:
@@ -106,11 +106,11 @@ async def main():
     games = sorted({case[0] for case in CASES})
     with tempfile.TemporaryDirectory() as directory:
         clients = {
-            game: WikiClient(Cache(Path(directory)), game=game, pace=1.0)
+            game: WikiClient(Cache(Path(directory)), game=game, pace=5.0)
             for game in games
         }
         services = {
-            game: QueryService(client, profile=PROFILES[game])
+            game: QueryService(client, profile=PROFILES[game], timeout=60)
             for game, client in clients.items()
         }
         try:
