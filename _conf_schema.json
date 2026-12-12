@@ -106,6 +106,55 @@
       }
     }
   },
+  "command_aliases": {
+    "description": "游戏指令别名",
+    "type": "object",
+    "hint": "多个别名用顿号、逗号或空格分隔，无需加 /。例如填入“星铁、星穹铁道”后，可用 /星铁 流萤 查询。留空只用原指令，未启用的游戏不注册别名。",
+    "items": {
+      "ys": {
+        "description": "原神（/ys）",
+        "type": "string",
+        "default": "",
+        "hint": "例如：原神、原神百科"
+      },
+      "sr": {
+        "description": "崩坏：星穹铁道（/sr）",
+        "type": "string",
+        "default": "",
+        "hint": "例如：星铁、星穹铁道"
+      },
+      "zzz": {
+        "description": "绝区零（/zzz）",
+        "type": "string",
+        "default": "",
+        "hint": "例如：绝区零、绝区"
+      },
+      "arknights": {
+        "description": "明日方舟（/ark）",
+        "type": "string",
+        "default": "",
+        "hint": "例如：方舟、明日方舟"
+      },
+      "zmd": {
+        "description": "明日方舟：终末地（/zmd）",
+        "type": "string",
+        "default": "",
+        "hint": "例如：终末地、明日方舟终末地"
+      },
+      "sts2": {
+        "description": "杀戮尖塔2（/sts2）",
+        "type": "string",
+        "default": "",
+        "hint": "例如：杀戮尖塔2、尖塔2"
+      },
+      "ww": {
+        "description": "鸣潮（/ww）",
+        "type": "string",
+        "default": "",
+        "hint": "例如：鸣潮、鸣潮百科"
+      }
+    }
+  },
   "aliases": {
     "description": "旧版昵称映射",
     "type": "list",
