@@ -395,25 +395,31 @@ async def main():
             assert [r async for r in handler(help_event)] == []
             assert help_event.sent == ["查看统一帮助：/wikihelp"]
 
-        # Rebind all seven entries and check the active filter, including ark vs arknights.
+        # Exercise the actual schema defaults, including ark vs arknights.
+        schema = json.loads((ROOT / "_conf_schema.json").read_text(encoding="utf-8"))
         aliases = {
-            "ys": "原神",
-            "sr": "星铁",
-            "zzz": "绝区零",
-            "arknights": "方舟",
-            "zmd": "终末地",
-            "sts2": "尖塔2",
-            "ww": "鸣潮",
+            code: row["default"]
+            for code, row in schema["command_aliases"]["items"].items()
         }
         plugin._command_aliases = aliases
         await plugin.initialize()
+        for code, names in aliases.items():
+            for name in names.split("、"):
+                matches = [
+                    f.command_name
+                    for f in filters
+                    if f.filter(Event(f"{name} 测试"), {})
+                ]
+                assert matches == [module.PROFILES[code].command], (code, matches)
+                assert f"/{name}" in plugin._help_text()
+        plugin._command_aliases = {**aliases, "sr": ""}
+        await plugin.initialize()
         assert not filters[1].filter(Event("星穹铁道 流萤"), {})
-        for code, name in aliases.items():
-            matches = [
-                f.command_name for f in filters if f.filter(Event(f"{name} 测试"), {})
-            ]
-            assert matches == [module.PROFILES[code].command], (code, matches)
-            assert f"/{name}" in plugin._help_text()
+        assert not filters[1].filter(Event("星铁 流萤"), {})
+        assert filters[1].filter(Event("sr 流萤"), {})
+        assert filters[3].filter(Event("方舟 阿米娅"), {})
+        plugin._command_aliases = aliases
+        await plugin.initialize()
 
         class ModelContext:
             calls = []

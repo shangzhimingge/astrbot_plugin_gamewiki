@@ -152,7 +152,12 @@ def test_site_checkboxes_and_nickname_rows_follow_profile_order():
     assert games["type"] == "list" and games["render_type"] == "checkbox"
     assert games["options"] == games["default"] == list(PROFILES)
     assert games["labels"] == [p.name.replace(":", "：") for p in PROFILES.values()]
-    assert list(schema)[list(schema).index("games") + 1] == "game_aliases"
+    start = list(schema).index("games")
+    assert list(schema)[start : start + 3] == [
+        "games",
+        "command_aliases",
+        "game_aliases",
+    ]
     group = schema["game_aliases"]
     assert group["type"] == "object" and group["description"] == "自定义昵称"
     rows = group["items"]
@@ -186,15 +191,23 @@ def test_nicknames_apply_to_each_site_and_its_fallback(plugin):
         asyncio.run(instance.terminate())
 
 
-def test_command_alias_fields_are_separate_and_opt_in():
+def test_command_alias_fields_prefill_the_seven_example_pairs():
     schema = json.loads((ROOT / "_conf_schema.json").read_text(encoding="utf-8"))
-    assert list(schema)[list(schema).index("game_aliases") + 1] == "command_aliases"
     group = schema["command_aliases"]
     assert group["type"] == "object" and group["description"] == "游戏指令别名"
     assert list(group["items"]) == list(PROFILES)
+    assert [row["default"] for row in group["items"].values()] == [
+        "原神、原神百科",
+        "星铁、星穹铁道",
+        "绝区零、绝区",
+        "方舟、明日方舟",
+        "终末地、明日方舟终末地",
+        "杀戮尖塔2、尖塔2",
+        "鸣潮、鸣潮百科",
+    ]
     for code, profile in PROFILES.items():
         row = group["items"][code]
-        assert row["type"] == "string" and row["default"] == ""
+        assert row["type"] == "string" and "hint" not in row
         assert f"/{profile.command}）" in row["description"]
 
 
