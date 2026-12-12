@@ -29,7 +29,8 @@ async def main():
     output_dir.mkdir(parents=True, exist_ok=True)
     records = []
     with tempfile.TemporaryDirectory() as directory:
-        client = WikiClient(Cache(Path(directory)))
+        # Pace live CI requests more conservatively than interactive queries.
+        client = WikiClient(Cache(Path(directory)), pace=1.0)
         service = QueryService(client)
         try:
             cases = [
@@ -50,9 +51,8 @@ async def main():
                     except Exception as exc:  # noqa: BLE001
                         last_error = exc
                         if attempt < 2:
-                            await asyncio.sleep(8)
+                            await asyncio.sleep(8 * (attempt + 1))
                 assert result is not None, (query, last_error)
-                result = result
                 records.append(
                     {
                         "query": query,

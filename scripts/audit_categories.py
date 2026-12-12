@@ -61,9 +61,9 @@ CASES = [
     ("arknights", "能天使", "精英化", ["精英化"], [], []),
     ("arknights", "术师芯片", "获取方式", ["掉落", "PR-B-1"], [], []),
     ("zmd", "武器图鉴", "", ["武器名称", "稀有度"], ["CardSelectTr"], []),
-    # 祀 has no zmd page; the only content match is 骏卫 (via 雪祀). The reply
-    # must ask for confirmation instead of answering with the wrong entity.
-    ("zmd", "祀", "", ["没有与「祀」同名", "骏卫"], [], [], "needs_choice"),
+    # The live candidates change as pages are added. The original single
+    # 骏卫 hit is covered by the fixed fixture in tests/test_query.py.
+    ("zmd", "祀", "", ["没有与「祀」同名", "请确认"], [], [], "needs_choice"),
     # 三月七 is a redirect page; the parse API must resolve it to the target.
     ("sr", "三月七", "", ["三月七•存护", "稀有度"], [], []),
 ]
@@ -129,6 +129,16 @@ async def main():
                     query,
                     result,
                 )
+                if expected_status == "needs_choice":
+                    candidates = result["candidates"]
+                    assert candidates and all(c["title"] != query for c in candidates)
+                    for index, item in enumerate(candidates[:5], 1):
+                        assert f"{index}. {item['title']}\n" in output, (
+                            game,
+                            query,
+                            item,
+                        )
+                        assert item["url"] in output, (game, query, item)
                 for word in required:
                     assert word in output, (game, query, question, "missing", word)
                 for word in forbidden:
