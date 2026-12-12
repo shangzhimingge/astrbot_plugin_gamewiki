@@ -44,7 +44,9 @@ class GameWiki(Star):
             except (TypeError, ValueError):
                 return default
 
-        global_aliases, game_aliases = parse_alias_config(config.get("aliases", []))
+        global_aliases, game_aliases = parse_alias_config(
+            config.get("aliases", []), config.get("game_aliases")
+        )
         self.sessions = {
             s.strip()
             for s in config.get("enabled_sessions", [])

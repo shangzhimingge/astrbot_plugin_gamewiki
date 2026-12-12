@@ -146,6 +146,46 @@ def test_games_default_and_invalid_config_enable_all_games(plugin, config):
         asyncio.run(configured.terminate())
 
 
+def test_site_checkboxes_and_nickname_rows_follow_profile_order():
+    schema = json.loads((ROOT / "_conf_schema.json").read_text(encoding="utf-8"))
+    games = schema["games"]
+    assert games["type"] == "list" and games["render_type"] == "checkbox"
+    assert games["options"] == games["default"] == list(PROFILES)
+    assert games["labels"] == [p.name.replace(":", "：") for p in PROFILES.values()]
+    assert list(schema)[list(schema).index("games") + 1] == "game_aliases"
+    group = schema["game_aliases"]
+    assert group["type"] == "object" and group["description"] == "自定义昵称"
+    rows = group["items"]
+    assert list(rows) == games["options"]
+    assert [row["description"] for row in rows.values()] == games["labels"]
+    assert all(row["type"] == "text" and row["default"] == "" for row in rows.values())
+    assert schema["aliases"]["invisible"] and schema["aliases"]["type"] == "list"
+
+
+def test_nicknames_apply_to_each_site_and_its_fallback(plugin):
+    _, _, module = plugin
+    config = {
+        "aliases": ["通用=旧条目", "同名=旧通用", "ys:同名=旧原神", "sr:旧称=流萤"],
+        "game_aliases": {
+            code: f"同名、别称={p.name}\n独有{code}=新条目"
+            for code, p in PROFILES.items()
+        },
+    }
+    instance = module.GameWiki(object(), config)
+    try:
+        for code, profile in PROFILES.items():
+            service = instance.services[code]
+            for source in (service, getattr(service, "fallback", service)):
+                assert source.aliases["通用"] == "旧条目"
+                assert source.aliases["同名"] == source.aliases["别称"] == profile.name
+                assert source.aliases[f"独有{code}"] == "新条目"
+                assert ("独有ys" in source.aliases) == (code == "ys")
+        assert instance.services["sr"].normalize("旧称") == "流萤"
+        assert instance.services["ys"].normalize("旧称") == "旧称"
+    finally:
+        asyncio.run(instance.terminate())
+
+
 def test_sts2_command_and_tool_use_the_real_service(plugin):
     instance, Event, module = plugin
     relic = {

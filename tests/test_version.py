@@ -28,7 +28,9 @@ def test_plugin_identity_is_unified_under_the_new_name():
 
     metadata = yaml.safe_load((ROOT / "metadata.yaml").read_text(encoding="utf-8"))
     assert metadata["name"] == "astrbot_plugin_gamewiki"
-    assert metadata["repo"] == "https://github.com/KirishimaRin/astrbot_plugin_gamewiki"
+    assert (
+        metadata["repo"] == "https://github.com/shangzhimingge/astrbot_plugin_gamewiki"
+    )
     assert metadata["author"] == "KirishimaRin"
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
     assert "Copyright (c) 2026 KirishimaRin" in license_text

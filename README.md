@@ -1,10 +1,10 @@
 # 游戏百科 · AstrBot 插件
 
-[![CI](https://github.com/KirishimaRin/astrbot_plugin_gamewiki/actions/workflows/ci.yml/badge.svg)](https://github.com/KirishimaRin/astrbot_plugin_gamewiki/actions/workflows/ci.yml)
+本分支基于 [KirishimaRin 的原版插件](https://github.com/KirishimaRin/astrbot_plugin_gamewiki)，新增中文站点勾选和分游戏昵称设置。
 
 查询原神、崩坏：星穹铁道、绝区零、明日方舟、明日方舟：终末地、杀戮尖塔2与鸣潮的角色、卡牌、遗物、技能、材料、配装、卡池和任务资料。支持命令查询与大模型工具调用，向用户返回中文概览、证据卡片与来源链接。明日方舟优先 PRTS，终末地优先 AKEData，杀戮尖塔2使用 Spire Codex，鸣潮优先库街区官方攻略库，其余三款游戏使用 BWIKI。所有公开维基查询均直接调取公开接口，无需 API Key、UID 或游戏账号凭据。
 
-当前版本：**v0.5.3**；作者：**KirishimaRin**；插件标识：`astrbot_plugin_gamewiki`。持续改进计划见 [ROADMAP](docs/ROADMAP.md)。
+当前版本：**v0.5.4**；作者：**KirishimaRin**；插件标识：`astrbot_plugin_gamewiki`。持续改进计划见 [ROADMAP](docs/ROADMAP.md)。
 
 ---
 
@@ -84,20 +84,20 @@
 
 ## 安装方法
 
-### 1. AstrBot 插件市场安装（推荐）
-本插件已发布至 AstrBot 官方插件市场。在 AstrBot WebUI 管理面板中进入「插件管理」->「插件市场」，搜索 `游戏百科` 或 `astrbot_plugin_gamewiki`，点击安装即可。
+### 1. 已安装原版时
+本分支与原版共用插件标识。切换前请备份 `data/config/astrbot_plugin_gamewiki_config.json`，再通过下方仓库链接或 ZIP 安装本分支。插件市场中的原版与此分支可能存在差异。
 
 ### 2. 通过仓库链接安装
 在 AstrBot 管理面板的「插件管理」页面选择通过链接安装，填写本仓库地址：
 
 ```text
-https://github.com/KirishimaRin/astrbot_plugin_gamewiki
+https://github.com/shangzhimingge/astrbot_plugin_gamewiki
 ```
 
 安装后启用插件，确认依赖安装完成即可。
 
 ### 3. 离线 ZIP 安装
-从 Release 页面下载构建好的 `astrbot_plugin_gamewiki-v*.zip`，在 WebUI「插件管理」中上传安装。
+运行 `python scripts/package.py` 后，在 WebUI「插件管理」中上传 `dist/astrbot_plugin_gamewiki-v*.zip`。
 
 ### 4. 本地开发与源码调试
 将本仓库放置于 AstrBot 的 `data/plugins/astrbot_plugin_gamewiki/` 目录中，在 WebUI 中重载插件。构建与调试方法见 [开发说明](docs/DEVELOPMENT.md)。
@@ -187,11 +187,21 @@ AI 工具路径全面接入黑话归一化逻辑，大模型对话中调用工�
 
 ## 配置说明
 
-在 AstrBot WebUI 的「插件配置」中可按需调整：
+在 AstrBot WebUI 的「插件配置」中勾选需要的游戏，再在下方「自定义昵称」中找到对应的游戏。例如，在「原神」右侧输入：
+
+```text
+白菜、草神=纳西妲
+龙王=那维莱特
+```
+
+保存后，`/ys 白菜` 和 `/ys 草神` 都会查找纳西妲。每行一个条目，等号左侧的昵称用顿号、中文逗号或英文逗号分隔。不同游戏可以复用同一个昵称，同一游戏内重复填写时以最后一行为准。
+
+旧配置文件中的 `aliases` 列表仍保留并生效（如 `白菜=纳西妲` 或 `ys:白菜=纳西妲`），旧列表不在表单中展示。新填写的同名昵称优先；如需彻底删除旧映射，请从配置文件的 `aliases` 中删除对应项并重载插件。
 
 | 配置项 | 默认值 | 说明 |
 |---|:---:|---|
-| `games` | `["ys", "sr", "zzz", "arknights", "zmd", "sts2", "ww"]` | 启用的游戏列表。可按需删减，空列表自动回退为全部启用 |
+| `games` | 全部勾选 | 勾选要启用的站点。沿用原版规则：全部取消勾选或无有效站点时启用全部游戏 |
+| `game_aliases` | 各游戏留空 | 分游戏设置条目昵称，每行填写 `昵称1、昵称2=正式条目名` |
 | `kuro_bbs_base` | `https://api.kurobbs.com` | 鸣潮主数据源（库街区官方 wiki）接口根地址；留空使用官方地址，搜索异常时自动回退 BWIKI |
 | `spire_codex_base` | `https://spire-codex.com` | 杀戮尖塔2 接口根地址（插件追加 `/api`）；可改为自建实例，留空使用官方地址 |
 | `spire_codex_cdn` | `https://cdn.spire-codex.com` | 杀戮尖塔2 图片 CDN；自建实例未托管图片时可替换 |
@@ -213,7 +223,6 @@ AI 工具路径全面接入黑话归一化逻辑，大模型对话中调用工�
 | `global_rate_limit` | `30` | 插件全局每分钟最大查询次数（0–300，0 为关闭） |
 | `upstream_concurrency` | `2` | 对各百科站点的最大并发抓取数（1–8） |
 | `upstream_pace_seconds` | `0.3` | 请求发出步频间隔（0.1–2 秒），避免突发高频触发站点反爬 |
-| `aliases` | `[]` | 自定义角色昵称映射，格式为 `["白菜=纳西妲", "龙王=那维莱特"]` |
 | `enabled_sessions` | `[]` | 会话白名单，留空表示全放行，格式为 `平台:类型:会话ID` |
 | `debug_log` | `false` | 开启后在后台输出分节匹配评分与耗时统计 |
 
@@ -248,7 +257,7 @@ A：确认大模型支持 Function Calling，且当前人格中已勾选 `wiki_s
 A：说明宿主机到对应百科站点（BWIKI / PRTS / AKEData）的网络出现抖动或触发了短时访问频率限制，稍候重试即可，也可在配置中适当调大请求间隔 `upstream_pace_seconds`。
 
 **Q：别名无法识别？**  
-A：插件内置了主流别名（如草神、岩王爷、雷神、水龙王等）。遇到小众昵称，可在 WebUI 配置项 `aliases` 中添加映射（如 `["牢大=..."]`）。
+A：插件内置了主流别名（如草神、岩王爷、雷神、水龙王等）。遇到小众昵称，可在 WebUI「自定义昵称」中对应游戏的右侧填写，例如 `白菜、草神=纳西妲`。
 
 ---
 
